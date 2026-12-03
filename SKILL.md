@@ -18,13 +18,13 @@ Record in the same change as the code, in the repo's own docs, layout and style.
 | A bug fix or review fix whose cause a future agent would otherwise have to rediscover | Implementation notes, filed by topic: symptom → cause → fix. |
 | Specified behaviour changes (interface, CLI flags, file or data format, config) | That spec's source-of-truth doc, plus every other doc line describing the old behaviour: search for the name of what changed and for the group it belongs to, since lines like "supports all formats" or "the three backends" describe it without naming it. |
 | Something took real effort to figure out (build, environment, tooling) | Gotchas. |
-| A feature or milestone is done | Current state. If the task has a long doc, also put a short summary at its top, unless it has one: the outcome and what was verified. Leave its history in place. |
+| A feature or milestone is done | Current state. If the task has a long doc, also write or update a short summary at its top: the outcome and what was verified. Leave its history in place. |
 | Work pauses, or reaches a verified checkpoint, and another session may need to continue it | One note in the task's existing doc: the last verified result, what's left or failed, the next step, and any uncommitted files needed to continue. Leave out what the plan already says. Replace the note when work resumes; remove it when work is done. If the task has no doc, don't create one for this. |
 | A new file, module or type that agents will touch | The index or file map. |
 
 Each status fact (done, in progress, next) has one owner, and other docs link to it. When you update one, reread its whole section and fix anything your change made untrue, there and in other docs you may edit. If someone else owns the status, report the change to them.
 
-When you brief another agent, tell it to load this skill before its first doc edit (shell edits count), and name the doc sections it needs. An agent given sections starts there and follows links only when its task needs them. Use the hub when the starting point is unclear.
+When you brief another agent, name the doc sections it needs. If it will edit docs, also tell it to load this skill before its first doc edit (shell edits count). An agent given sections starts there and follows links only when its task needs them. Use the hub when the starting point is unclear.
 
 During an ordinary task, touch only the docs covering what changed; mention unrelated stale facts you notice instead of fixing them. Broader cleanup belongs to a sync or an organize request.
 
@@ -57,10 +57,11 @@ Context material — files kept in the repo that record or feed something rather
 
 Check every number, path, symbol and cross-link you write or touch against the code, and confirm every statement of what code does or why something happens by reading the code it describes. Before finishing a task that touched docs:
 
-- Run `python3 <skill-dir>/scripts/check_docs.py <repo> --base <commit the work started from>` (whatever the project's language; leave `--base` out without git, and in a sync or an organize). It lists the problems the work added, including links it broke in files you didn't edit, and counts the older ones. It checks links, anchors, paths and doc references, not line numbers, symbol names or whether a description is true. When you replaced a value, add `--value '<old value>'` with a distinctive value (`1.4.2`, not `5`) to find other docs still repeating it.
-- Fix every problem your work added. Say in your report how many were already there; fix them only in a sync or an organize.
+- Run `python3 <skill-dir>/scripts/check_docs.py <repo> --base <commit the work started from>` (whatever the project's language; leave `--base` out without Git, before the first commit, and in a sync or an organize). It lists the problems added since that commit, including links broken in files you didn't edit, and counts the older ones. It checks links, anchors, paths and doc references, not line numbers, symbol names or whether a description is true. When you replaced a value, add `--value '<old value>'` with a distinctive value (`1.4.2`, not `5`) to find other docs still repeating it.
+- Fix every problem your work added. If other people's changes are in the same checkout, report theirs to them. Say how many older problems there are; fix those only in a sync or an organize.
+- After a rename, a doc's old problems are listed as new. "Not compared" means the target isn't in the commit (a submodule, a git-ignored file, a file outside the repo): check whether your work broke it.
 - A note means Git ignores the path and it doesn't exist here. Build output is fine; if readers need the file, say so in your report.
-- Hits in context material, past log entries, plans, handoffs and prompt templates are expected: leave those files as they are and skip them with `--exclude '<glob>'`.
+- Hits in context material, past log entries, and plans, handoffs or prompt templates you aren't working on are expected: leave those files as they are and skip them with `--exclude '<glob>'`. Don't exclude a doc you wrote or edited.
 
 ## Procedures
 

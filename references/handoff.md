@@ -4,11 +4,10 @@ Write when the user asks, where the repo already keeps handoffs, otherwise as `H
 
 ## Opening
 
-> Temporary handoff for the next agent: what's in progress and how to continue. Not project documentation; delete when the work lands.
+> Temporary handoff for the next agent: what's in progress and how to continue. Not project documentation; delete when the work lands. Load the `project-docs` skill, where available, before your first doc edit.
 
 ## Contents
 
-- First line: load the `project-docs` skill, where available, before the first doc edit.
 - Goal, and why the work paused.
 - Next action, blockers, and what's done but not verified, stated here in full.
 - State: link to the exact sections that already hold it, and add only what they lack.

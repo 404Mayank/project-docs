@@ -9,7 +9,7 @@ The shape to build when setting up docs or reorganizing them. During ordinary wo
 | Layer | File | Holds |
 |:---|:---|:---|
 | Entry file | `AGENTS.md` (repo root, auto-loaded every session by agy, Codex and most coding agents, and by Claude Code when there is no `CLAUDE.md`) | What the project is, links to the hub and key docs, standing guardrails one line each, facts every session needs before reading anything, the maintenance line. Anything else moves to the hub or a topic doc. |
-| Claude entry | `CLAUDE.md`, only if the repo already has one | A line `@AGENTS.md` first, then content specific to Claude Code. By default Claude Code skips `AGENTS.md` where a `CLAUDE.md` or `.claude/CLAUDE.md` exists, so without the import it misses the shared rules. |
+| Claude entry | `CLAUDE.md`, only if the repo already has one | A line `@AGENTS.md` first (`@../AGENTS.md` in `.claude/CLAUDE.md`), then content specific to Claude Code. By default Claude Code skips `AGENTS.md` where one of these exists, so without the import it misses the shared rules. A `CLAUDE.local.md`, or a `CLAUDE.md` in a parent folder, has the same effect: tell the user if you find one. |
 | Hub | `docs/DOCS.md` (read on demand) | The indexes: situation → doc, find-by-task → doc section + code path, key code, every doc with what it is authoritative for, read order, file map. Also the home of current state. One line per row; detail lives in topic docs. |
 | Topic docs | `docs/*.md` | One subject each. Typical: gotchas, conventions, decisions, specs, implementation notes. A topic grown large gets its own index doc or a section index, or splits. |
 | Context material | `docs/context/` or where it already lives | Listed in the hub with a few words on what each file is. |

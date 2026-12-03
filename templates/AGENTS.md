@@ -10,4 +10,4 @@
 
 <Facts every session needs before reading anything else (e.g. "All commands run from `tools/`.", test accounts or fixtures). Omit if none.>
 
-Keep docs current: record decisions, project rules, fixes and state changes in the doc that owns each (see docs/DOCS.md), in the same change as the code. Where the `project-docs` skill is available, load it once per session, before changing code here or recording any of these, and tell any agent you brief to do the same.
+Keep docs current: record decisions, project rules, fixes and state changes in the doc that owns each (see docs/DOCS.md), in the same change as the code. Where the `project-docs` skill is available, load it once per session, before changing code here or recording any of these, and tell any agent you brief to edit docs to load it first.

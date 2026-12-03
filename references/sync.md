@@ -27,7 +27,7 @@ Example: a doc says "minimum supported version 3.10" and the build manifest decl
 
 - Stale values: replace with a pointer. Where a doc owns the value (a spec) and the code differs, ask which is right.
 - Repeated facts: keep one home, turn the others into links.
-- Broken links and dead doc references in code comments: repoint them to the right doc and section. The checker lists every one; fix them all, not only those you came across.
+- Broken links and dead doc references in code comments: repoint them to the right doc and section. The checker finds most of them, not all: fix every one it lists and any others you see.
 - Past log entries and context material: leave as written.
 
 ## 4. Report

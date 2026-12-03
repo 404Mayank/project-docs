@@ -4,6 +4,9 @@
 Usage: check_docs.py [repo] [--base REF] [--value TEXT ...] [--exclude GLOB ...]
   --base     list only problems that aren't in commit REF, and count the older ones (REF: where the work started,
              e.g. HEAD). It catches links broken from unchanged files. Uncommitted and untracked docs are included.
+             A problem whose target isn't in the commit (a submodule's file, a git-ignored file, a file outside the
+             repo) is listed as "not compared". Notes are compared by their text. After a rename, a doc's old problems
+             are listed as new.
   --value    report every doc line that still contains TEXT as a whole token (e.g. an old version number)
   --exclude  skip files whose repo-relative path matches GLOB (e.g. 'docs/context/*', 'PLAN.md')
 Docs checked: every *.md / *.mdx in the repo (tracked or untracked, not git-ignored) outside vendored and
@@ -14,12 +17,13 @@ Skills committed under .claude/skills/ are skipped.
 Doc references (*.md, optionally #section) in any other text file are checked too.
 A backticked path that Git ignores and that doesn't exist is listed as a note: it may be build output, or a file
 the docs need that was never committed.
-Exit status 2 if REF is unknown. Exit status 1 if any link, anchor, path or doc reference is broken, or any --value is still present.
+Exit status 2 if REF can't be read. Exit status 1 if any link, anchor, path or doc reference is broken, or any --value is still present.
 """
 import argparse
 import fnmatch
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -115,10 +119,10 @@ def check_path(repo, doc, token, files_by_name, top_names):
 
 
 def collect(repo, exclude, top_names, values=()):
-    """Return (doc count, problems, notes, stale); problems and notes are (file, line number, message).
+    """Return (doc count, problems, notes, stale); problems and notes are (file, line number, message, target path).
 
-    top_names: the top-level names that make a backticked token count as a path. The --base copy uses the real
-    repo's names, because the copy has no git-ignored folders.
+    top_names: the top-level names that make a backticked token count as a path. With --base, both sides use the
+    names from the repo and the commit, so deleted folders and git-ignored ones count on both.
     """
     all_files = repo_files(repo)
     files = [f for f in all_files
@@ -143,7 +147,7 @@ def collect(repo, exclude, top_names, values=()):
         if anchor and (dest is None or dest.suffix in DOC_EXTS):
             src = dest or base
             if src not in doc_anchors:
-                doc_anchors[src] = anchors(text.get(src) or src.read_text(errors="ignore"))
+                doc_anchors[src] = anchors(text.get(src) or src.read_text(errors="ignore")) if src.is_file() else set()
             if unquote(anchor).lower() not in doc_anchors[src]:
                 return f"missing anchor {target}"
         return None
@@ -155,16 +159,19 @@ def collect(repo, exclude, top_names, values=()):
                 target = target.replace("\\", "")
                 if SCHEME.match(target):
                     continue
-                p = check_target(d if target.startswith("#") else d.parent, target)
+                base = d if target.startswith("#") else d.parent
+                p = check_target(base, target)
                 if p:
-                    problems.append((rel, i, p))
+                    path = unquote(target.partition("#")[0])
+                    problems.append((rel, i, p, resolve(repo, base, path).resolve() if path else d))
             for token in re.findall(r"`([^`]+)`", line):
                 if " " not in token:
                     p, note = check_path(repo, d, token, files_by_name, top_names)
+                    path = (repo / token.split("#")[0].split(":")[0]).resolve()
                     if p:
-                        problems.append((rel, i, p))
+                        problems.append((rel, i, p, path))
                     if note:
-                        notes.append((rel, i, note))
+                        notes.append((rel, i, note, path))
         for v in values:
             pat = re.compile(r"(?<![\w.])" + re.escape(v) + r"(?!\w|\.\d)")
             for i, line in enumerate(text[d].splitlines(), 1):
@@ -189,35 +196,52 @@ def collect(repo, exclude, top_names, values=()):
                 else:
                     targets = files_by_name.get(ref, []) if ref in doc_names else []
                 if not targets:
-                    problems.append((rel, i, f"cites missing doc {ref}"))
+                    problems.append((rel, i, f"cites missing doc {ref}", (repo / ref).resolve()))
                 elif anchor and all(check_target(c.parent, f"{c.name}#{anchor}") for c in targets):
-                    problems.append((rel, i, f"cites missing section {ref}#{anchor}"))
+                    problems.append((rel, i, f"cites missing section {ref}#{anchor}", targets[0].resolve()))
     return len(docs), problems, notes, stale
 
 
+def submodules(repo, env=None):
+    entries = run_git(repo, "ls-files", "-s", "-z", env=env).stdout.split("\0")
+    return [(repo / e.partition("\t")[2]).resolve() for e in entries if e.startswith("160000 ")]
+
+
 def checkout(repo, ref, dest):
-    """Write commit ref's files to dest as a new Git repo, without touching the repo's own index or files."""
+    """Copy commit ref into dest as its own Git repo, leaving the real index and files alone.
+
+    Return (the folder in the copy that matches repo, the real repo's root, submodule paths), or None.
+    """
     env = {**os.environ, "GIT_INDEX_FILE": str(dest / "index")}
     if run_git(repo, "read-tree", f"{ref}^{{commit}}", env=env).returncode != 0:
         return None
     tree = dest / "tree"
     tree.mkdir()
-    top = run_git(repo, "rev-parse", "--show-toplevel").stdout.strip()
-    run_git(top, "checkout-index", "-a", f"--prefix={tree}/", env=env)
-    run_git(tree, "init", "-q")
-    return tree / run_git(repo, "rev-parse", "--show-prefix").stdout.strip()
+    top = Path(run_git(repo, "rev-parse", "--show-toplevel").stdout.strip())
+    fmt = run_git(repo, "rev-parse", "--show-object-format").stdout.strip()
+    if (run_git(top, "checkout-index", "-a", f"--prefix={tree}/", env=env).returncode != 0
+            or run_git(tree, "init", "-q", f"--object-format={fmt}").returncode != 0):
+        return None
+    # The index keeps the commit's tracked files tracked in the copy, even ones a .gitignore matches.
+    shutil.copy(dest / "index", tree / ".git" / "index")
+    modules = submodules(top) + submodules(top, env)
+    return tree / run_git(repo, "rev-parse", "--show-prefix").stdout.strip(), top.resolve(), modules
 
 
-def split_new(found, old):
-    """Return the entries of found that aren't in old, and how many are. Line numbers don't matter."""
-    left = Counter((rel, msg) for rel, _, msg in old)
-    new = []
-    for rel, i, msg in found:
-        if left[rel, msg]:
+def split_new(found, old, comparable):
+    """Return (new entries, entries that can't be compared, number of older ones). Line numbers don't matter."""
+    left = Counter((rel, msg) for rel, _, msg, _ in old)
+    new, unknown, older = [], [], 0
+    for entry in found:
+        rel, _, msg, path = entry
+        if not comparable(path):
+            unknown.append(entry)
+        elif left[rel, msg]:
             left[rel, msg] -= 1
+            older += 1
         else:
-            new.append((rel, i, msg))
-    return new, len(found) - len(new)
+            new.append(entry)
+    return new, unknown, older
 
 
 def main():
@@ -229,24 +253,35 @@ def main():
     args = ap.parse_args()
     repo = Path(args.repo).resolve()
     top_names = {p.name for p in repo.iterdir()}
-    count, problems, notes, stale = collect(repo, args.exclude, top_names, args.value)
-    older = ""
-    if args.base:
+    unknown, older = [], ""
+    if not args.base:
+        count, problems, notes, stale = collect(repo, args.exclude, top_names, args.value)
+    else:
         with tempfile.TemporaryDirectory() as tmp:
-            base = checkout(repo, args.base, Path(tmp))
-            if base is None:
+            found = checkout(repo, args.base, Path(tmp).resolve())
+            if found is None:
                 ap.error(f"can't read commit {args.base!r} in {repo}")
-            _, old_problems, old_notes, _ = collect(base, args.exclude, top_names) if base.is_dir() else (0, [], [], [])
-        problems, n = split_new(problems, old_problems)
-        notes, m = split_new(notes, old_notes)
-        older = f", {n} older problems and {m} older notes not listed"
-    for kind, found in (("", problems), ("note: ", notes)):
-        for rel, i, msg in found:
+            base, top, modules = found
+            old_problems, old_notes = [], []
+            if base.is_dir():
+                top_names |= {p.name for p in base.iterdir()}
+                _, old_problems, old_notes, _ = collect(base, args.exclude, top_names)
+        count, problems, notes, stale = collect(repo, args.exclude, top_names, args.value)
+
+        def comparable(path):
+            return (path.is_relative_to(top) and not any(path.is_relative_to(m) for m in modules)
+                    and run_git(top, "check-ignore", "-q", str(path)).returncode != 0)
+
+        problems, unknown, n = split_new(problems, old_problems, comparable)
+        notes, _, m = split_new(notes, old_notes, lambda path: True)
+        older = f", {len(unknown)} not compared, {n} older problems and {m} older notes not listed"
+    for kind, found in (("", problems), ("not compared: ", unknown), ("note: ", notes)):
+        for rel, i, msg, _ in found:
             print(f"{kind}{rel}:{i}: {msg}")
     for line in stale:
         print(line)
     print(f"{count} docs checked, {len(problems)} problems, {len(stale)} stale values, {len(notes)} notes{older}")
-    sys.exit(1 if problems or stale else 0)
+    sys.exit(1 if problems or unknown or stale else 0)
 
 
 if __name__ == "__main__":
