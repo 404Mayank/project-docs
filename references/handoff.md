@@ -1,0 +1,18 @@
+# Handoff
+
+Write when the user asks, where the repo already keeps handoffs, otherwise as `HANDOFF.md` at the repo root. If a handoff for this same work exists, update it rather than adding a second; leave handoffs for other work alone. No other doc references it, so deleting it leaves no broken link.
+
+## Opening
+
+> Temporary handoff for the next agent: what's in progress and how to continue. Not project documentation; delete when the work lands.
+
+## Contents
+
+- Goal, and why the work paused.
+- State: what's done, what's verified, what isn't.
+- Plan as steps with `file:line` targets, each naming the function or symbol at that line so it can still be found after edits shift the lines.
+- Findings and risks already found, including failed approaches and why they failed.
+- Open questions for the user, with your recommendation.
+- Files the work touches, and whether that overlaps other open work.
+
+Write it so the next agent doesn't re-derive anything already worked out. Durable facts already settled (decisions, gotchas) go in their owning docs, not only here. Changes still in progress stay out of living docs: list the docs to update once they land.
