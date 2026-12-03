@@ -8,8 +8,10 @@ Write when the user asks, where the repo already keeps handoffs, otherwise as `H
 
 ## Contents
 
+- First line: load the `project-docs` skill, where available, before the first doc edit.
 - Goal, and why the work paused.
-- State: what's done, what's verified, what isn't.
+- Next action, blockers, and what's done but not verified, stated here in full.
+- State: link to the exact sections that already hold it, and add only what they lack.
 - Plan as steps with `file:line` targets, each naming the function or symbol at that line so it can still be found after edits shift the lines.
 - Findings and risks already found, including failed approaches and why they failed.
 - Open questions for the user, with your recommendation.
