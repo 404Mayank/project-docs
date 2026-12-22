@@ -1,17 +1,25 @@
 # Condense finished work
 
-Turn the working docs of a finished feature into its spec.
+Turn the working docs of a finished feature into its spec: the doc that owns the subject, or a new `docs/<feature>.md` when it needs more than a section.
 
-The spec is the doc that owns the subject, or a new `docs/<feature>.md` when it needs more than a section. It holds:
+The spec holds:
 
-- the intent: what the user wants from it and why, how it should behave and feel, and what they rejected, close to their words, with anything you inferred marked as inferred;
-- how it behaves now, precisely enough to build against: states, inputs, edge cases, and its known limits;
-- what it connects to: the parts that depend on it and the parts it depends on;
+- the intent: what the user wants from it and why, how it should behave and feel. Quote them where the sources have their words, with the date and what they were looking at, then your reading, marked as yours. A paraphrase never gets quotation marks;
+- how it behaves now, precisely enough to build against: states, inputs, edge cases, known limits;
+- what it connects to, in both directions;
 - how it's implemented: the design, the entry-point files and symbols, the invariants a change must keep;
-- the decisions that shaped it, each with its stated reason;
-- context a future agent needs to avoid repeating a mistake or undoing a deliberate choice: a rejected approach and why it failed, a trap, the dated figure that settled a question;
+- the decisions, each with its stated reason and who made it: the user, an agent, or unknown. If the result departs from what the user asked for, say so and add it to current state as a question for them;
+- why each threshold or limit has its value, and what moving it does;
+- rejected options someone could propose again, with why they failed, and proposals nobody accepted, marked as such;
+- the dated figure that settled a question, and what has changed since it was taken;
 - how to verify it.
 
-Leave out the rest: step plans, status updates, superseded versions, the order things were tried in, and raw results behind a settled conclusion. Git keeps them. Move open items to current state.
+If it's long, put what most changes need first: the intent, the behaviour in brief, the invariants, how to verify, and which section to read for which change. Move facts there, don't repeat them. Leave to code comments what only someone editing that line needs.
 
-Then delete the task doc and repoint its links; no "history" copy stays in the docs. This needs no separate yes when the doc's full text is committed and it's the working doc of the feature you just finished; name what you condensed and the commit that still has the full text in your report. Ask first when the doc isn't committed, covers work you didn't do, or holds evidence for a question that's still open. The test: an agent who never saw this work could change the feature from the spec and the code alone, without breaking what the user cares about or retrying what failed. If you can't tell whether a fact is worth keeping, keep it in one line.
+Leave out step plans, status updates, superseded versions, the order things were tried in, and raw results behind a settled conclusion. Git keeps them. Move open items and unrun checks to current state.
+
+Before deleting a doc, reread it once for reasons, limits and user statements the spec lacks. If it also covers something else, take out only this feature's part. Then search the repo, code comments included, for its name and its bare ID: the checker sees only links and paths. If code cites the ID, one line in the spec names the commit with the full text.
+
+Whoever closes the work may delete its docs without asking, once their full text is committed; the report names them and the commit. For docs of work closed earlier, ask once for the whole batch: each doc, its fate, and what would be dropped. Keep a doc that holds evidence for an open question.
+
+The test: an agent who never saw this work could change the feature from the spec and the code alone, without breaking what the user cares about or retrying what failed. If you can't tell whether a fact is worth keeping, keep it in one line.

@@ -2,11 +2,13 @@
 
 <One paragraph: what it is, who uses it, the main constraint (target platform, scope, e.g. "runs without network access", "no runtime dependencies").>
 
-**Docs:** [docs/DOCS.md](docs/DOCS.md) — indexes by task, code and doc, plus current state. Open only the sections your task needs. A feature's spec says what it's for and how it works now; task docs and history only explain why.
+**Docs:** [docs/DOCS.md](docs/DOCS.md) — indexes by task, code and doc, plus current state. Open only the sections your task needs. A feature's spec holds what it's for, how it works now and why.
 <**Gotchas:** [docs/gotchas.md](docs/gotchas.md) — read before building or running. (If it exists.)>
 <**Other key doc:** link — one line each, only docs most tasks need.>
 
 <Standing guardrails, one line each (e.g. "Ask before adding a dependency."). Omit if none.>
+
+<How the user wants work proposed, shown and judged, one line each (e.g. "Show look choices as two or three live variants."). Only what they said. Omit if none.>
 
 <Facts every session needs before reading anything else (e.g. "All commands run from `tools/`.", test accounts or fixtures). Omit if none.>
 

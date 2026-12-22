@@ -8,7 +8,9 @@ Usage: check_docs.py [repo] [--base REF] [--value TEXT ...] [--exclude GLOB ...]
              A problem whose target isn't in the commit (a submodule's file, a git-ignored file, a file outside the
              repo) is listed as "not compared". Notes are compared by their text. After a rename, a doc's old problems
              are listed as new.
-  --value    report every doc line that still contains TEXT as a whole token (e.g. an old version number)
+             "Not compared" means: check yourself whether your work broke it.
+  --value    report every doc line that still contains TEXT as a whole token. Use it after replacing a value, with a
+             distinctive one (1.4.2, not 5), to find docs that still repeat it
   --exclude  don't list or fail on findings in files whose repo-relative path matches GLOB (e.g. 'docs/tasks/*',
              'PLAN.md'); they are counted in one line. For history and other docs that describe the past.
 Docs checked: every *.md / *.mdx in the repo (tracked or untracked, not git-ignored) outside vendored and
@@ -18,7 +20,7 @@ also point into its own folder (a package README describing its own files).
 Skills committed under .claude/skills/ are skipped.
 Doc references (*.md, optionally #section) in any other text file are checked too.
 A backticked path that Git ignores and that doesn't exist is listed as a note: it may be build output, or a file
-the docs need that was never committed.
+the docs need that was never committed. If readers need the file, say so in your report.
 Exit status 2 if REF can't be read. Exit status 1 if any link, anchor, path or doc reference is broken, or any --value is still present.
 """
 import argparse
@@ -270,7 +272,8 @@ def split_new(found, old, comparable):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(usage=argparse.SUPPRESS, description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("repo", nargs="?", default=".")
     ap.add_argument("--base")
     ap.add_argument("--value", action="append", default=[])
