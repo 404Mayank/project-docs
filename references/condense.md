@@ -1,25 +1,29 @@
 # Condense finished work
 
-Turn the working docs of a finished feature into its spec: the doc that owns the subject, or a new `docs/<feature>.md` when it needs more than a section.
+Turn a finished feature's working docs into its spec. Done when an agent who never saw the work could change the feature from the spec and the code, without breaking what the user cares about or retrying what failed.
 
-The spec holds:
+## Keep
 
-- the intent: what the user wants from it and why, how it should behave and feel. Quote them where the sources have their words, with the date and what they were looking at, then your reading, marked as yours. A paraphrase never gets quotation marks;
-- how it behaves now, precisely enough to build against: states, inputs, edge cases, known limits;
-- what it connects to, in both directions;
-- how it's implemented: the design, the entry-point files and symbols, the invariants a change must keep;
-- the decisions, each with its stated reason and who made it: the user, an agent, an agent's proposal the user accepted, or unknown. If the result departs from what the user asked for, say so and add it to current state as a question for them;
-- why each threshold or limit has its value, and what moving it does; where a code comment already says so, name the constant and point there;
-- rejected options someone could propose again, with why they failed, and proposals nobody accepted, marked as such;
-- the dated figure that settled a question, and what has changed since it was taken;
-- how to verify it.
+- Intent: what the user wants and why, how it should behave and feel, in their words where the sources have them.
+- Behaviour now, precise enough to build against: states, inputs, edge cases, limits, and what it connects to.
+- Design: entry-point files and symbols, and what a change must keep true.
+- Decisions, with who made them and why, including why each threshold has its value. If the result departs from what the user asked, say so and add it to current state as a question for them.
+- Rejected options someone could propose again, and why they failed.
+- The dated figure that settled a question, and what has changed since.
+- How to verify it.
 
-If it's long, put what most changes need first: the intent, the behaviour in brief, the invariants, how to verify, and which section to read for which change. Move facts there instead of repeating them; the brief only names what a section below explains. Leave to code comments what only someone editing that line needs.
+In a long spec, put what most changes need first, then say which section to read for which change.
 
-Leave out step plans, status updates, superseded versions, the order things were tried in, and raw results behind a settled conclusion. Git keeps them. Move open items and unrun checks to current state.
+## Leave out
 
-Before deleting a doc, reread it once for reasons, limits and user statements the spec lacks. If it also covers something else, take out only this feature's part. Then search the repo, code comments included, for its name and its bare ID: the checker sees only links and paths. If code cites the ID, one line in the spec names the commit with the full text.
+Plans, status updates, superseded versions, the order things were tried in, and raw results. Move open items to current state. If unsure about a fact, keep what the user said and what someone would try again.
 
-Whoever closes the work may delete its docs without asking, once their full text is committed; the report names them and the commit. For docs of work closed earlier, ask once for the whole batch: each doc, its fate, and what would be dropped. Keep a doc that holds evidence for an open question.
+## Before deleting a doc
 
-The test: an agent who never saw this work could change the feature from the spec and the code alone, without breaking what the user cares about or retrying what failed. If you can't tell whether a fact is worth keeping, keep it in one line.
+1. Confirm its full text is committed.
+2. Reread it for reasons, limits and user statements the spec lacks.
+3. Search status, handoff and decision docs, and their Git history (`git log -S'<term>' -- <doc>`), for what the user said about the feature.
+4. If it also covers something else, take out only this feature's part.
+5. Search the repo, code comments included, for its name and its bare ID. Repoint links; if code cites the ID, name the commit with the full text in the spec.
+
+Whoever closes the work does this without asking, and names the removed docs and the commit in the report. For work closed earlier, go one feature at a time, starting with the one about to change, and ask first: its docs, their fate, and what would be dropped.

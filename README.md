@@ -1,0 +1,51 @@
+# project-docs
+
+A skill for coding agents (Claude Code, Codex and others that read `SKILL.md`) that keeps a project's docs useful to the next agent: what each part is for, how it behaves, how it's built, and which decisions shaped it.
+
+> **Personal project, not maintained.** I made this for my own use and put it here in case it's useful to someone. Don't expect support, updates or stable behaviour. Feel free to fork it.
+
+## What it does
+
+- Has agents read a feature's intent in the docs before they change it.
+- Records what you say, decisions, fixes and project rules in the doc that owns them.
+- Condenses a finished feature's plans and notes into one spec, and leaves the history to Git.
+- Syncs docs with the code, writes handoffs, and sets up docs in a repo that has none.
+- Checks links, anchors and file paths with a small script. Whether the text is true is left to the agent.
+
+## Install
+
+For Claude Code:
+
+```bash
+git clone https://github.com/404Mayank/project-docs ~/.claude/skills/project-docs
+```
+
+For other agents, clone it into the folder they load skills from.
+
+The checker needs Python 3.9 or later. Comparing against an earlier commit also needs Git.
+
+## Use
+
+Ask your agent for what you need:
+
+- "Set up docs for this repo"
+- "Are the docs up to date?"
+- "Write a handoff"
+
+To have agents use it as they work, add the last two paragraphs of [`templates/AGENTS.md`](templates/AGENTS.md) to your project's `AGENTS.md` or `CLAUDE.md`. The setup request does this for you.
+
+It can delete a finished feature's working docs once they're committed and condensed into a spec. It asks first for older docs.
+
+## Contents
+
+| Path | What it is |
+|:---|:---|
+| `SKILL.md` | The main instructions |
+| `references/` | Steps for setup, condensing, syncing and handoffs |
+| `templates/` | Starting points for `AGENTS.md` and `docs/DOCS.md` |
+| `scripts/check_docs.py` | The checker; run it with `--help` |
+| `tests/` | Tests for the checker: `python3 -m pytest tests` |
+
+## License
+
+[MIT](LICENSE)

@@ -1,19 +1,19 @@
 # Handoff
 
-Write when the user asks, where the repo already keeps handoffs, otherwise as `HANDOFF.md` at the repo root. If a handoff for this same work exists, update it rather than adding a second; leave handoffs for other work alone. No other doc references it, so deleting it leaves no broken link.
+Write it when the user asks, where the repo keeps handoffs, otherwise as `HANDOFF.md` at the root. Update an existing handoff for the same work; leave others alone. Don't link to it from other docs.
 
-## Opening
+Open with:
 
-> Temporary handoff for the next agent: what's in progress and how to continue. Not project documentation; delete when the work lands. Load the `project-docs` skill, where available, before your first doc edit.
+> Temporary handoff for the next agent: what's in progress and how to continue. Delete when the work lands. Load the `project-docs` skill, where available, before editing docs.
 
-## Contents
+Contents:
 
 - Goal, and why the work paused.
-- Next action, blockers, and what's done but not verified, stated here in full.
-- State: link to the exact sections that already hold it, and add only what they lack.
-- Plan: if a doc already holds the plan and it's current, link to it and list only what changed since. Otherwise, steps with `file:line` targets, each naming the function or symbol at that line so it can still be found after edits shift the lines.
-- Findings, risks and failed approaches that no doc holds yet, with why each failed.
+- Next action, blockers, and what's done but not verified.
+- What is committed, pushed and deployed, and files that exist only on this machine.
+- State and plan: link to the sections that hold them and add only what they lack. Give steps as `file:line` with the symbol's name.
+- Findings and failed approaches no doc holds yet.
 - Open questions for the user, with your recommendation.
-- Files the work touches, and whether that overlaps other open work.
+- Files the work touches, and overlap with other open work.
 
-Write it so the next agent doesn't re-derive anything already worked out. Durable facts already settled (decisions, gotchas) go in their owning docs, not only here. Changes still in progress stay out of living docs: list the docs to update once they land.
+Put what the user wants and has decided in its owning doc now, not only here. List the docs to update once unfinished behaviour lands.
