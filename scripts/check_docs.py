@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check a repo's docs: relative links and anchors, backticked paths, doc references in other files.
+"""Check a repo's docs: relative links (Markdown, <a href>, <img src>) and anchors, backticked paths,
+doc references in other files.
 
 Usage: check_docs.py [repo] [--base REF] [--value TEXT ...] [--exclude GLOB ...]
   --base     list only problems that aren't in commit REF, and count the older ones (REF: where the work started,
@@ -38,9 +39,11 @@ SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "build", "dist", "vendor",
              ".gradle", "target", "Pods", "bin", "obj", ".dart_tool", "_build", "deps", ".tox", ".next"}
 DOC_EXTS = {".md", ".mdx"}
 MAX_BYTES = 2_000_000
-LINK = re.compile(r"\]\(((?:\\\)|[^)\s])+)(?:\s+\"[^\"]*\")?\)")
-REF_DEF = re.compile(r"^ {0,3}\[(?!\^)[^\]]+\]:\s*<?([^\s>]+)>?(?:\s+(?:\"[^\"]*\"|'[^']*'|\([^)]*\)))?\s*$")
-SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
+TITLE = r"""(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*"""
+LINK = re.compile(r"\]\((?:<([^<>]*)>|((?:\\\)|[^)\s<])(?:\\\)|[^)\s])*))" + TITLE + r"\)")
+REF_DEF = re.compile(r"^ {0,3}\[(?!\^)[^\]]+\]:\s*(?:<([^<>]*)>|([^\s<]\S*))" + TITLE + "$")
+HTML_LINK = re.compile(r"""<(?:a|img)\s(?:[^>]*?\s)?(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.I)
+SCHEME = re.compile(r"^(?:[a-zA-Z][a-zA-Z0-9+.-]*:|//)")
 DOC_REF = re.compile(r"(?<![:\w/.-])([\w./-]+\.md)(?:#([\w.-]+))?\b")
 DESIGN_TOKEN = re.compile(r"\b(\w+)\.(?:xxs|xs|sm|lg|xl|xxl|xxxl)\b")
 
@@ -71,23 +74,47 @@ def prose_lines(text):
 
 def slug(heading):
     h = re.sub(r"\{#[^}]*\}", "", heading)
-    h = re.sub(r"[`*]", "", h.strip().lower())
-    h = re.sub(r"[^\w\- ]", "", h)
+    parts = re.split(r"(`[^`]*`)", h)
+    for i in range(0, len(parts), 2):  # outside code spans: keep a link's text, drop emphasis underscores
+        parts[i] = re.sub(r"\[([^\]]*)\](?:\([^)]*\)|\[[^\]]*\])", r"\1", parts[i])
+        parts[i] = re.sub(r"(?<!\w)(_{1,3})(?=\S)(.+?)(?<=\S)\1(?!\w)", r"\2", parts[i])
+    h = re.sub(r"[^\w\- ]", "", "".join(parts).strip().lower())
     return h.replace(" ", "-")
+
+
+def headings(text):
+    prev_no, prev = 0, ""
+    for i, line in prose_lines(text):
+        m = re.match(r"#{1,6}\s+(.+?)\s*#*$", line)
+        if m:
+            yield m.group(1)
+        elif (re.match(r" {0,3}(?:=+|-+)\s*$", line) and prev_no == i - 1 and prev.strip()
+              and not re.match(r"\s*(?:#{1,6}\s|[-*+]\s|\d+[.)]\s|>|\||[=-]+\s*$)", prev)):
+            yield prev
+        prev_no, prev = i, line
 
 
 def anchors(text):
     found, seen = set(), {}
-    for _, line in prose_lines(text):
-        m = re.match(r"#{1,6}\s+(.+?)\s*#*$", line)
-        if m:
-            s = slug(m.group(1))
-            n = seen.get(s, 0)
-            found.add(s if n == 0 else f"{s}-{n}")
-            seen[s] = n + 1
+    for heading in headings(text):
+        s = slug(heading)
+        n = seen.get(s, 0)
+        found.add(s if n == 0 else f"{s}-{n}")
+        seen[s] = n + 1
     found |= {a.lower() for a in re.findall(r"\{#([^}\s]+)\}", text)}
     found |= {a.lower() for a in re.findall(r"<a\s+(?:id|name)=\"([^\"]+)\"", text)}
     return found
+
+
+def link_targets(line):
+    prose = re.sub(r"`[^`]*`", "", line)
+    found = LINK.findall(prose) + HTML_LINK.findall(prose) + REF_DEF.findall(line)
+    return [(a or b).replace("\\", "") for a, b in found if a or b]
+
+
+def link_path(target):
+    """The file part of a link target: no anchor, no query string, percent-decoded."""
+    return unquote(target.partition("#")[0].partition("?")[0])
 
 
 def resolve(repo, base, path):
@@ -140,8 +167,8 @@ def collect(repo, exclude, top_names, values=()):
     problems, notes, stale = [], [], []
 
     def check_target(base, target):
-        path, _, anchor = target.partition("#")
-        dest = resolve(repo, base, unquote(path)).resolve() if path else None
+        path, anchor = link_path(target), target.partition("#")[2]
+        dest = resolve(repo, base, path).resolve() if path else None
         if dest is not None and not dest.exists():
             return f"broken link {target}"
         if anchor and (dest is None or dest.suffix in DOC_EXTS):
@@ -155,14 +182,13 @@ def collect(repo, exclude, top_names, values=()):
     for d in docs:
         rel = d.relative_to(repo)
         for i, line in prose_lines(text[d]):
-            for target in LINK.findall(re.sub(r"`[^`]*`", "", line)) + REF_DEF.findall(line):
-                target = target.replace("\\", "")
+            for target in link_targets(line):
                 if SCHEME.match(target):
                     continue
                 base = d if target.startswith("#") else d.parent
                 p = check_target(base, target)
                 if p:
-                    path = unquote(target.partition("#")[0])
+                    path = link_path(target)
                     problems.append((rel, i, p, resolve(repo, base, path).resolve() if path else d))
             for token in re.findall(r"`([^`]+)`", line):
                 if " " not in token:
