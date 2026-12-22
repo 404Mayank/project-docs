@@ -22,7 +22,7 @@ git clone https://github.com/404Mayank/project-docs ~/.claude/skills/project-doc
 
 For other agents, clone it into the folder they load skills from.
 
-The checker needs Python 3.9 or later. Comparing against an earlier commit also needs Git.
+The checker needs Python 3.9 or later and Git.
 
 ## Use
 

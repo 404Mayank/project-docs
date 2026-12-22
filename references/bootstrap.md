@@ -1,12 +1,12 @@
 # Set up or reorganize docs
 
-Reorganizing existing docs needs the user's yes.
+Changing the layout of an existing doc set needs the user's yes. For one part that has grown too big, use `references/structure.md`.
 
 ## Target layout
 
 | Layer | File | Holds |
 |:---|:---|:---|
-| Entry file | `AGENTS.md` at the repo root | What the project is, links to the hub and key docs, guardrails and how the user wants to work (one line each), facts every session needs, the "Keep docs current" line. |
+| Entry file | `AGENTS.md` at the repo root | What the project is, links to the hub and key docs, guardrails and how the user wants to work (one line each), facts every session needs, the last two paragraphs of `templates/AGENTS.md`. |
 | Claude entry | `CLAUDE.md`, only if the repo already has one | `@AGENTS.md` first (`@../AGENTS.md` in `.claude/CLAUDE.md`), then what only Claude Code needs. If a `CLAUDE.local.md` or a parent folder's `CLAUDE.md` stops `AGENTS.md` from loading, tell the user. |
 | Hub | `docs/DOCS.md` | Indexes by situation, task, code and doc, plus current state. One line per item. |
 | Specs | `docs/<feature>.md` | One per feature or part too big for a section elsewhere, laid out as in `references/structure.md`. |

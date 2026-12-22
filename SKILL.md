@@ -8,10 +8,10 @@ description: "Keeps a project's agent-facing docs accurate and lean: records wha
 Goal: an agent who never saw the earlier work can build what the user means from the docs and the code.
 
 - **Entry file:** loaded every session. `AGENTS.md`, or `CLAUDE.md` in a repo that only has that.
-- **Hub:** the doc index, `docs/DOCS.md` by default.
+- **Hub:** the doc index and current state, `docs/DOCS.md` by default.
 - **Spec:** the doc that owns one feature or part: its intent, behaviour, design and decisions.
 
-Use the repo's own docs, layout and style, and its rules on who edits what. If a doc isn't yours to edit, send its owner the text.
+Use the repo's own docs, layout and style, and its rules on who edits what. If it has no docs, put what you'd record in your report unless the user asked for docs. If a doc isn't yours to edit, send its owner the text.
 
 ## Before building
 
@@ -34,8 +34,8 @@ Record in the same change as the code. If every documented statement is still tr
 | Work pauses | A note in the task's doc: last verified result, what's left, next step, uncommitted files. Remove it when work resumes. |
 | A feature, or a stage of it, is finished and verified | Turn its working docs into its spec: load `references/condense.md`. |
 
-- One home per fact; elsewhere, one line and a link.
-- Describe the present. When something changes, edit the text that says otherwise instead of adding to it.
+- One home per fact; elsewhere, one line and a link. Name values the code owns instead of copying them, except in a table of options.
+- Describe the present. When something changes, edit the text that says otherwise instead of adding to it. Leave past log and changelog entries, and docs kept as history, as written.
 - Fix what your change made untrue. Mention other stale facts instead of fixing them.
 - When briefing an agent, name the doc sections it needs and pass on what the user said in their words.
 - Delete your own scratch files once their lasting facts have a home.
@@ -46,11 +46,11 @@ Record in the same change as the code. If every documented statement is still tr
 |:---|:---|
 | Write a new spec; reorganize a part that has grown too big; move, merge or delete docs | `references/structure.md` |
 | Turn finished work into its spec | `references/condense.md` |
-| Set up docs, or reorganize them once the user agrees | `references/bootstrap.md` |
+| Set up docs, or change the layout of the whole doc set once the user agrees | `references/bootstrap.md` |
 | Sync the docs, or check whether they're current | `references/sync.md` |
 | Write a handoff | `references/handoff.md` |
 
 ## Before finishing
 
 1. Check what you wrote against the code, and what you attribute to the user against its source.
-2. Run `python3 <skill-dir>/scripts/check_docs.py <repo> --base <commit the work started from>`. Fix what your work broke; report how many older problems there are. Options, such as `--exclude '<glob>'` for history, are in `--help`.
+2. Run `python3 <skill-dir>/scripts/check_docs.py <repo> --base <commit the work started from>`. Fix what your work broke; report how many older problems there are. Leave out `--base` without Git and when syncing, setting up or reorganizing docs; a sync fixes older problems too. Options, such as `--exclude '<glob>'` for history, are in `--help`.

@@ -9,7 +9,7 @@ Leave the layout alone until a part grows too big to find things in. Then reorga
 - Put what most changes need at the front, with a table of which section to read for which change.
 - Give it its own file if it can be used without the rest. Name the file and its headings after what an agent would search for.
 - Leave a line and a link where it used to be, saying what's there and when to read it. Add it to the hub's task row, and link it from related specs.
-- Repoint every link and code comment that led to the old place. An agent starting at the entry file should reach it by following links.
+- Repoint every link, "§" reference and code comment that led to the old place; the checker doesn't see "§" references. An agent starting at the entry file should reach it by following links.
 - Move facts, don't shorten them. Remove one only when it's untrue, replaced or already stated elsewhere.
 
 ## Hub
@@ -19,11 +19,10 @@ Leave the layout alone until a part grows too big to find things in. Then reorga
 
 ## Details
 
-- Name values the code owns, don't copy them: "`MAX_RETRIES` in `config/defaults.json`". Add a rounded size if the behaviour is unclear without it: "after about 2 s (`SPAN`)". A table of options may state their defaults.
+- Name a value the code owns with its place: "`MAX_RETRIES` in `config/defaults.json`". Add a rounded size if the behaviour is unclear without it: "after about 2 s (`SPAN`)".
 - Date values the code doesn't hold.
 - Write code paths from the repo root. Say where a command runs and what it needs first.
 - Keep agent docs free of narration. Keep a README in its own voice.
-- Leave past log and changelog entries as written.
 
 ## Ask first
 

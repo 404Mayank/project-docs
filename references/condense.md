@@ -16,7 +16,7 @@ Done when an agent who never saw the work could change the feature from the spec
 
 ## Leave out
 
-Plans, status updates, superseded versions, the order things were tried in, and raw results. Move open items to current state. If unsure about a fact, keep what the user said and what someone would try again.
+Plans, status updates, superseded versions, the order things were tried in, and raw results behind a settled question. Keep a doc that holds evidence for an open one. Move open items to current state. If unsure about a fact, keep what the user said and what someone would try again.
 
 ## Before deleting a doc
 

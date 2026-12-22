@@ -18,7 +18,8 @@ build folders. Anchors follow GitHub's heading slugs.
 Backticked paths are checked when they contain a "/"; they should be relative to the repo root. A README may
 also point into its own folder (a package README describing its own files).
 Skills committed under .claude/skills/ are skipped.
-Doc references (*.md, optionally #section) in any other text file are checked too.
+Doc references (*.md, optionally #section) in other text files are checked too, except in folders such as bin/,
+build/ and vendor/.
 A backticked path that Git ignores and that doesn't exist is listed as a note: it may be build output, or a file
 the docs need that was never committed. If readers need the file, say so in your report.
 Exit status 2 if REF can't be read. Exit status 1 if any link, anchor, path or doc reference is broken, or any --value is still present.
