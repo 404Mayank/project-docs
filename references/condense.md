@@ -1,6 +1,8 @@
-# Condense finished work
+# Turn finished work into its spec
 
-Turn a finished feature's working docs into its spec. Done when an agent who never saw the work could change the feature from the spec and the code, without breaking what the user cares about or retrying what failed.
+Do this once per feature or stage, from its working docs. Afterwards, edit the spec as things change; don't summarize it again. For its layout, see `references/structure.md`.
+
+Done when an agent who never saw the work could change the feature from the spec and the code, without breaking what the user cares about or retrying what failed.
 
 ## Keep
 
@@ -10,9 +12,7 @@ Turn a finished feature's working docs into its spec. Done when an agent who nev
 - Decisions, with who made them and why, including why each threshold has its value. If the result departs from what the user asked, say so and add it to current state as a question for them.
 - Rejected options someone could propose again, and why they failed.
 - The dated figure that settled a question, and what has changed since.
-- How to verify it.
-
-In a long spec, put what most changes need first, then say which section to read for which change.
+- How to verify it. Keep past manual checks as a list to rerun, with their dates.
 
 ## Leave out
 

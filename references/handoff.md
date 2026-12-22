@@ -16,4 +16,4 @@ Contents:
 - Open questions for the user, with your recommendation.
 - Files the work touches, and overlap with other open work.
 
-Put what the user wants and has decided in its owning doc now, not only here. List the docs to update once unfinished behaviour lands.
+Leave out finished chores and anything the next agent doesn't need to continue. Put what the user wants and has decided in its owning doc now, not only here. List the docs to update once unfinished behaviour lands.

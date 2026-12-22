@@ -27,39 +27,30 @@ Record in the same change as the code. If every documented statement is still tr
 |:---|:---|
 | The user says what a feature is for or how it should feel, or reacts to a result | Put it in the spec, or the task's doc until there is one; never only in a status line or handoff. Give a short quote, the date and what they were looking at, then your reading, marked as yours. Quotation marks are for exact words only. Don't supply a reason they didn't give. |
 | A decision is made | Put it in the spec, or the decisions doc if it spans features: what, who decided (the user, an agent, or an agent's proposal the user accepted) and the stated reason. Replace the old text. Keep a dropped option in one line if someone could propose it again. Mark anything not agreed as a proposal. Tell the user if your choice departs from what they asked. |
+| You hold back a request, or it waits for an answer | Put it in the spec as open, with what it conflicts with, and one line in current state. |
 | The user sets a rule for the project, including how they want work proposed, shown or judged | Conventions, plus one line in the entry file if every session needs it. |
 | Behaviour changes | Update its spec and every other line describing the old behaviour, unbuilt plans included. Search for its name and its group ("all formats", "the three backends"). |
 | A cause or trap took real effort to find | Gotchas or implementation notes: symptom, cause, fix. |
 | Work pauses | A note in the task's doc: last verified result, what's left, next step, uncommitted files. Remove it when work resumes. |
-| A feature, or a stage of it, is finished and verified | Condense its working docs into its spec: `references/condense.md`. |
+| A feature, or a stage of it, is finished and verified | Turn its working docs into its spec: load `references/condense.md`. |
 
-- Keep the hub to one line per item. Give a part that needs more its own spec.
+- One home per fact; elsewhere, one line and a link.
+- Describe the present. When something changes, edit the text that says otherwise instead of adding to it.
 - Fix what your change made untrue. Mention other stale facts instead of fixing them.
 - When briefing an agent, name the doc sections it needs and pass on what the user said in their words.
 - Delete your own scratch files once their lasting facts have a home.
 
-## Writing
+## Load when needed
 
-- One home per fact; elsewhere, one line and a link.
-- Describe the present. Leave past log and changelog entries as written.
-- Name values the code owns, don't copy them: "`MAX_RETRIES` in `config/defaults.json`". Add a rounded size if the behaviour is unclear without it: "after about 2 s (`SPAN`)". Date values the code doesn't hold.
-- Write code paths from the repo root. Say where a command runs and what it needs first.
-- Keep agent docs short, without narration. Keep a README in its own voice.
-
-## Ask first
-
-- Deleting or merging docs, removing recorded results, or changing what a decision or convention says, unless the user just did or `references/condense.md` allows it.
-- Leave prompts the code loads, scaffolding and shared research as they are. Don't move a file the code opens by path.
+| Before you | Load |
+|:---|:---|
+| Write a new spec; reorganize a part that has grown too big; move, merge or delete docs | `references/structure.md` |
+| Turn finished work into its spec | `references/condense.md` |
+| Set up docs, or reorganize them once the user agrees | `references/bootstrap.md` |
+| Sync the docs, or check whether they're current | `references/sync.md` |
+| Write a handoff | `references/handoff.md` |
 
 ## Before finishing
 
 1. Check what you wrote against the code, and what you attribute to the user against its source.
 2. Run `python3 <skill-dir>/scripts/check_docs.py <repo> --base <commit the work started from>`. Fix what your work broke; report how many older problems there are. Options, such as `--exclude '<glob>'` for history, are in `--help`.
-
-## Other jobs
-
-| Job | Follow |
-|:---|:---|
-| Set up docs, or reorganize them once the user agrees | `references/bootstrap.md` |
-| Sync the docs, or check whether they're current (report only) | `references/sync.md` |
-| Write a handoff | `references/handoff.md` |

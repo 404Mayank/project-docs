@@ -9,7 +9,7 @@ Reorganizing existing docs needs the user's yes.
 | Entry file | `AGENTS.md` at the repo root | What the project is, links to the hub and key docs, guardrails and how the user wants to work (one line each), facts every session needs, the "Keep docs current" line. |
 | Claude entry | `CLAUDE.md`, only if the repo already has one | `@AGENTS.md` first (`@../AGENTS.md` in `.claude/CLAUDE.md`), then what only Claude Code needs. If a `CLAUDE.local.md` or a parent folder's `CLAUDE.md` stops `AGENTS.md` from loading, tell the user. |
 | Hub | `docs/DOCS.md` | Indexes by situation, task, code and doc, plus current state. One line per item. |
-| Specs | `docs/<feature>.md` | One per feature or part too big for a section elsewhere, as in `references/condense.md` § Keep. |
+| Specs | `docs/<feature>.md` | One per feature or part too big for a section elsewhere, laid out as in `references/structure.md`. |
 | Topic docs | `docs/*.md` | One subject each: gotchas, conventions, decisions that span features, implementation notes. |
 | Context material | `docs/context/`, or where it already lives | Listed in the hub. |
 | README | `README.md` | For people: what it is, setup, links. |
