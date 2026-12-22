@@ -9,7 +9,8 @@ Usage: check_docs.py [repo] [--base REF] [--value TEXT ...] [--exclude GLOB ...]
              repo) is listed as "not compared". Notes are compared by their text. After a rename, a doc's old problems
              are listed as new.
   --value    report every doc line that still contains TEXT as a whole token (e.g. an old version number)
-  --exclude  skip files whose repo-relative path matches GLOB (e.g. 'docs/context/*', 'PLAN.md')
+  --exclude  don't list or fail on findings in files whose repo-relative path matches GLOB (e.g. 'docs/tasks/*',
+             'PLAN.md'); they are counted in one line. For history and other docs that describe the past.
 Docs checked: every *.md / *.mdx in the repo (tracked or untracked, not git-ignored) outside vendored and
 build folders. Anchors follow GitHub's heading slugs.
 Backticked paths are checked when they contain a "/"; they should be relative to the repo root. A README may
@@ -145,17 +146,15 @@ def check_path(repo, doc, token, files_by_name, top_names):
     return f"path not found `{token}`", None
 
 
-def collect(repo, exclude, top_names, values=()):
-    """Return (doc count, problems, notes, stale); problems and notes are (file, line number, message, target path).
+def collect(repo, top_names, values=()):
+    """Return (doc paths, problems, notes, stale); each finding is (file, line number, message, target path or None).
 
     top_names: the top-level names that make a backticked token count as a path. With --base, both sides use the
     names from the repo and the commit, so deleted folders and git-ignored ones count on both.
     """
-    all_files = repo_files(repo)
-    files = [f for f in all_files
-             if not any(fnmatch.fnmatch(f.relative_to(repo).as_posix(), g) for g in exclude)]
+    files = repo_files(repo)
     files_by_name = {}
-    for f in all_files:
+    for f in files:
         files_by_name.setdefault(f.name, []).append(f)
     text = {}
     for f in files:
@@ -202,9 +201,9 @@ def collect(repo, exclude, top_names, values=()):
             pat = re.compile(r"(?<![\w.])" + re.escape(v) + r"(?!\w|\.\d)")
             for i, line in enumerate(text[d].splitlines(), 1):
                 if pat.search(line):
-                    stale.append(f"{rel}:{i}: still contains {v!r}: {line.strip()[:110]}")
+                    stale.append((rel, i, f"still contains {v!r}: {line.strip()[:110]}", None))
 
-    doc_names = {f.name for f in all_files if f.suffix in DOC_EXTS}
+    doc_names = {f.name for f in files if f.suffix in DOC_EXTS}
     tokens = set()
     for f, t in text.items():
         if f.suffix not in DOC_EXTS:
@@ -225,7 +224,7 @@ def collect(repo, exclude, top_names, values=()):
                     problems.append((rel, i, f"cites missing doc {ref}", (repo / ref).resolve()))
                 elif anchor and all(check_target(c.parent, f"{c.name}#{anchor}") for c in targets):
                     problems.append((rel, i, f"cites missing section {ref}#{anchor}", targets[0].resolve()))
-    return len(docs), problems, notes, stale
+    return [d.relative_to(repo) for d in docs], problems, notes, stale
 
 
 def submodules(repo, env=None):
@@ -281,7 +280,7 @@ def main():
     top_names = {p.name for p in repo.iterdir()}
     unknown, older = [], ""
     if not args.base:
-        count, problems, notes, stale = collect(repo, args.exclude, top_names, args.value)
+        docs, problems, notes, stale = collect(repo, top_names, args.value)
     else:
         with tempfile.TemporaryDirectory() as tmp:
             found = checkout(repo, args.base, Path(tmp).resolve())
@@ -291,8 +290,8 @@ def main():
             old_problems, old_notes = [], []
             if base.is_dir():
                 top_names |= {p.name for p in base.iterdir()}
-                _, old_problems, old_notes, _ = collect(base, args.exclude, top_names)
-        count, problems, notes, stale = collect(repo, args.exclude, top_names, args.value)
+                _, old_problems, old_notes, _ = collect(base, top_names)
+        docs, problems, notes, stale = collect(repo, top_names, args.value)
 
         def comparable(path):
             return (path.is_relative_to(top) and not any(path.is_relative_to(m) for m in modules)
@@ -301,12 +300,25 @@ def main():
         problems, unknown, n = split_new(problems, old_problems, comparable)
         notes, _, m = split_new(notes, old_notes, lambda path: True)
         older = f", {len(unknown)} not compared, {n} older problems and {m} older notes not listed"
-    for kind, found in (("", problems), ("not compared: ", unknown), ("note: ", notes)):
+
+    def excluded(rel):
+        return any(fnmatch.fnmatch(rel.as_posix(), g) for g in args.exclude)
+
+    def counts(problems, stale, notes):
+        return f"{problems} problems, " + (f"{stale} stale values, " if args.value else "") + f"{notes} notes"
+
+    listed, hidden = [], []
+    for found in (problems, unknown, stale, notes):
+        listed.append([f for f in found if not excluded(f[0])])
+        hidden.append(len(found) - len(listed[-1]))
+    problems, unknown, stale, notes = listed
+    for kind, found in (("", problems), ("not compared: ", unknown), ("note: ", notes), ("", stale)):
         for rel, i, msg, _ in found:
             print(f"{kind}{rel}:{i}: {msg}")
-    for line in stale:
-        print(line)
-    print(f"{count} docs checked, {len(problems)} problems, {len(stale)} stale values, {len(notes)} notes{older}")
+    count = sum(not excluded(d) for d in docs)
+    print(f"{count} docs checked, {counts(len(problems), len(stale), len(notes))}{older}")
+    if args.exclude:
+        print(f"excluded files: {len(docs) - count} docs, {counts(hidden[0] + hidden[1], *hidden[2:])} not listed")
     sys.exit(1 if problems or unknown or stale else 0)
 
 

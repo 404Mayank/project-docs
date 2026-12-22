@@ -32,4 +32,4 @@ Example: a doc says "minimum supported version 3.10" and the build manifest decl
 
 ## 4. Report
 
-List what changed, per doc, and anything you could not verify (needs hardware, a running service, credentials, or a full run you didn't do).
+List docs of finished work that could be condensed into a spec (`references/condense.md`), without condensing them. List what changed, per doc, and anything you could not verify (needs hardware, a running service, credentials, or a full run you didn't do).

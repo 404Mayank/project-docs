@@ -11,7 +11,7 @@
 
 ## Current state
 
-- <what's done / in progress / deferred, with links>
+- <one line per item in progress, next or deferred, with a link. How a finished feature works goes in its spec, not here.>
 
 ## Architecture at a glance
 
@@ -38,9 +38,12 @@
 |:---|:---|:---|
 | [AGENTS.md](../AGENTS.md) | Auto-loaded entry file | Entry point |
 | [DOCS.md](./DOCS.md) | This hub | Discoverability |
+| <feature>.md | Spec: intent, how it works now, how it's built, decisions and context worth keeping | <feature> |
 | <doc> | <role> | <subject> |
 
 Context material (research notes, scaffolding) is listed here with a few words on what each file is.
+
+<Docs that describe the past, if any: `docs/tasks/*`. Run `check_docs.py` with `--exclude 'docs/tasks/*'`.>
 
 ## Read order
 
