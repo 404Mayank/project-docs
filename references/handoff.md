@@ -4,7 +4,7 @@ Write it when the user asks, where the repo keeps handoffs, otherwise as `HANDOF
 
 Open with:
 
-> Temporary handoff for the next agent: what's in progress and how to continue. Delete when the work lands. Load the `project-docs` skill, where available, before editing docs.
+> Temporary handoff for the next agent: what's in progress and how to continue. Delete when the work lands. Load the `project-docs` skill before editing docs. If you don't have it, read `SKILL.md` in [404Mayank/project-docs](https://github.com/404Mayank/project-docs).
 
 Contents:
 
