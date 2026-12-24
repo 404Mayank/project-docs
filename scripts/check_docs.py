@@ -17,7 +17,7 @@ Docs checked: every *.md / *.mdx in the repo (tracked or untracked, not git-igno
 build folders. Anchors follow GitHub's heading slugs.
 Backticked paths are checked when they contain a "/"; they should be relative to the repo root. A README may
 also point into its own folder (a package README describing its own files).
-Skills committed under .claude/skills/ are skipped.
+Skills committed under .agents/skills/ or .claude/skills/ are skipped.
 Doc references (*.md, optionally #section) in other text files are checked too, except in folders such as bin/,
 build/ and vendor/.
 A backticked path that Git ignores and that doesn't exist is listed as a note: it may be build output, or a file
@@ -41,6 +41,7 @@ FILE_EXTS = set("py ts tsx js jsx mjs cjs json md mdx yaml yml toml txt cfg ini 
                 "proto tf lua ex exs hs".split())
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "build", "dist", "vendor", "third_party", "__pycache__",
              ".gradle", "target", "Pods", "bin", "obj", ".dart_tool", "_build", "deps", ".tox", ".next"}
+SKILL_DIRS = (".agents/skills/", ".claude/skills/")
 DOC_EXTS = {".md", ".mdx"}
 MAX_BYTES = 2_000_000
 TITLE = r"""(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*"""
@@ -60,7 +61,7 @@ def repo_files(repo):
     out = run_git(repo, "ls-files", "--cached", "--others", "--exclude-standard", "-z")
     paths = [repo / p for p in out.stdout.split("\0") if p] if out.returncode == 0 else repo.rglob("*")
     return [p for p in paths if p.is_file() and not SKIP_DIRS & set(p.relative_to(repo).parts)
-            and not p.relative_to(repo).as_posix().startswith(".claude/skills/")
+            and not p.relative_to(repo).as_posix().startswith(SKILL_DIRS)
             and p.stat().st_size < MAX_BYTES]
 
 
