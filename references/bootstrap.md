@@ -27,4 +27,3 @@ Open the hub, specs and topic docs with a one-line blockquote: what the doc is t
    - Move what every agent needs from an existing `CLAUDE.md` into `AGENTS.md` or `docs/`.
 4. **Integrate** existing docs: turn repeated facts into links, fix wrong ones in place, list context material in the hub. List finished task docs with the spec each would become, and ask before condensing; until then, name their glob in the hub.
 5. **Check:** `check_docs.py` reports nothing in the docs you touched, and no two docs give a read order, a layout table or current state.
-6. **Offer once** to commit a copy of this skill, without `.git`, `tests/` and `README.md`, to `.agents/skills/project-docs/`. If the repo is used with Claude Code, also commit a relative symlink to it at `.claude/skills/project-docs`.
