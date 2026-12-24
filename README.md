@@ -20,7 +20,19 @@ For Claude Code:
 git clone https://github.com/404Mayank/project-docs ~/.claude/skills/project-docs
 ```
 
-For other agents, clone it into the folder they load skills from.
+For Codex, and other agents that read `~/.agents/skills`:
+
+```bash
+git clone https://github.com/404Mayank/project-docs ~/.agents/skills/project-docs
+```
+
+Or let `npx` do it for all of them at once. It keeps one copy in `~/.agents/skills` and links it for Claude Code:
+
+```bash
+npx skills add 404Mayank/project-docs -g
+```
+
+For anything else, ask your agent to install it.
 
 The checker needs Python 3.9 or later and Git.
 
