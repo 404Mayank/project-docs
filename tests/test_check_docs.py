@@ -3,6 +3,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "check_docs.py"
 
 
@@ -80,13 +82,29 @@ def test_agent_doc_path_relative_to_its_folder_is_flagged(tmp_path):
     assert code == 1 and "not relative to repo root `specs/format.md`" in out
 
 
-def test_committed_skill_copy_is_skipped(tmp_path):
+@pytest.mark.parametrize("skills", [".agents/skills", ".claude/skills"])
+def test_committed_skill_copy_is_skipped(tmp_path, skills):
     repo = make_repo(tmp_path, {
         "docs/a.md": "# A\n",
-        ".claude/skills/project-docs/templates/DOCS.md": "[g](./gotchas.md) `config/defaults.json`\n",
+        f"{skills}/project-docs/templates/DOCS.md": "[g](./gotchas.md) `config/defaults.json`\n",
     })
     code, out = check(repo)
     assert code == 0, out
+
+
+def test_skill_copy_linked_for_claude_code_is_skipped(tmp_path):
+    repo = make_repo(tmp_path, {
+        "docs/a.md": "[x](gone.md)\n",
+        ".agents/skills/project-docs/templates/DOCS.md": "[g](./gotchas.md) `config/defaults.json`\n",
+    })
+    link = repo / ".claude/skills/project-docs"
+    link.parent.mkdir(parents=True)
+    link.symlink_to("../../.agents/skills/project-docs")
+    commit(repo)
+    code, out = check(repo)
+    assert code == 1 and "docs/a.md:1: broken link gone.md" in out and "1 docs checked, 1 problems" in out
+    code, out = check(repo, "--base", "HEAD")
+    assert code == 0 and "0 problems" in out and "1 older" in out
 
 
 def commit(repo):
